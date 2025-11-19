@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmação de Presença Niver da Larissa - 15 Anos</title>
+    <style>
+        /* CSS */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #fce4ec; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h2 {
+            color: #d81b60;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #4a4a4a;
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        .btn-submit {
+            background-color: #4CAF50; /* Cor do WhatsApp */
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-submit:hover {
+            background-color: #45a049;
+        }
+
+        .btn-reset {
+            background-color: #f44336; /* Cor de Reset (Vermelho) */
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 14px;
+            margin-top: 15px;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-reset:hover {
+            background-color: #d32f2f;
+        }
+
+        .contador {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #fff3e0;
+            border-radius: 10px;
+            border: 1px solid #ffcc80;
+        }
+
+        .contador p {
+            margin: 5px 0;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        .sim {
+            color: #2e7d32;
+        }
+
+        .nao {
+            color: #c62828;
+        }
+
+        .mensagem-sucesso {
+            color: #2e7d32;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Confirmação de Presença Niver da Larissa - 15 Anos</h2>
+
+        <form id="rsvpForm">
+            <label for="nome">Seu Nome Completo:</label>
+            <input type="text" id="nome" name="nome" required>
+
+            <label for="presenca">Você irá comparecer?</label>
+            <select id="presenca" name="presenca" required>
+                <option value="" disabled selected>Escolha uma opção</option>
+                <option value="Sim">Sim, eu irei!</option>
+                <option value="Não">Não poderei ir.</option>
+            </select>
+
+            <button type="submit" class="btn-submit">Enviar Confirmação e Contar</button>
+            <p id="mensagem" class="mensagem-sucesso" style="display: none;"></p>
+        </form>
+
+        <div class="contador">
+            <h3>Contador de Presenças</h3>
+            <p class="sim">Sim: <span id="contadorSim">0</span></p>
+            <p class="nao">Não: <span id="contadorNao">0</span></p>
+            <small>*(A contagem é local e não zera ao fechar a página)*</small>
+            
+            <button id="btnZerarContagem" class="btn-reset">
+                Zerar Contagem
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript (Lógica com localSotrage e função de zerar)
+
+        // 1. TROCA DE sessionStorage PARA localStorage
+        // O localStorage mantém os dados mesmo fechando o navegador.
+        let contadorSim = parseInt(localStorage.getItem('contadorSim')) || 0;
+        let contadorNao = parseInt(localStorage.getItem('contadorNao')) || 0;
+
+        const elContadorSim = document.getElementById('contadorSim');
+        const elContadorNao = document.getElementById('contadorNao');
+        const rsvpForm = document.getElementById('rsvpForm');
+        const mensagemEl = document.getElementById('mensagem');
+        const btnZerar = document.getElementById('btnZerarContagem'); // Elemento do novo botão
+
+        // Função para atualizar a exibição e salvar o contador
+        function atualizarContadores() {
+            elContadorSim.textContent = contadorSim;
+            elContadorNao.textContent = contadorNao;
+            // 2. TROCA DE sessionStorage PARA localStorage
+            localStorage.setItem('contadorSim', contadorSim);
+            localStorage.setItem('contadorNao', contadorNao);
+        }
+
+        // Função para enviar para o WhatsApp
+        function enviarWhatsApp(nome, presenca, totalSim, totalNao) {
+            // 🚨 SUBSTITUA 'SEU_NUMERO' PELO SEU NÚMERO DE WHATSAPP NO FORMATO INTERNACIONAL (Ex: 5511999999999)
+            const numeroWhatsapp = '5524999861706'; 
+            
+            const mensagem = `🥳 *Nova Confirmação - 15 Anos* 🥳\n
+*Convidado:* ${nome}
+*Presença:* ${presenca}
+---
+*Contagem Atual do Organizador:*
+✅ Sim: ${totalSim}
+❌ Não: ${totalNao}
+---
+`;
+            
+            const mensagemCodificada = encodeURIComponent(mensagem);
+            const url = `https://api.whatsapp.com/send?phone=${numeroWhatsapp}&text=${mensagemCodificada}`;
+
+            window.open(url, '_blank');
+        }
+
+        // Evento de submissão do formulário
+        rsvpForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const nome = document.getElementById('nome').value.trim();
+            const presenca = document.getElementById('presenca').value;
+
+            if (!nome || presenca === "") {
+                alert("Por favor, preencha seu nome e selecione a opção de presença.");
+                return;
+            }
+
+            let tempContadorSim = contadorSim;
+            let tempContadorNao = contadorNao;
+
+            if (presenca === 'Sim') {
+                tempContadorSim++; 
+            } else if (presenca === 'Não') {
+                tempContadorNao++; 
+            }
+
+            enviarWhatsApp(nome, presenca, tempContadorSim, tempContadorNao);
+            
+            // Atualiza os contadores reais após o envio do WhatsApp
+            contadorSim = tempContadorSim;
+            contadorNao = tempContadorNao;
+
+            // Atualiza os contadores na tela e armazena (localStorage)
+            atualizarContadores();
+
+            mensagemEl.textContent = `Obrigado(a), ${nome}! Sua resposta (${presenca}) foi registrada.`;
+            mensagemEl.style.display = 'block';
+
+            rsvpForm.reset();
+            
+            setTimeout(() => {
+                mensagemEl.style.display = 'none';
+            }, 5000);
+        });
+
+        // 3. LÓGICA DO BOTÃO ZERAR A CONTAGEM
+        btnZerar.addEventListener('click', function() {
+            if (confirm('ATENÇÃO! Tem certeza que deseja zerar a contagem de convidados? Esta ação é irreversível.')) {
+                // 1. Zera as variáveis no JavaScript
+                contadorSim = 0;
+                contadorNao = 0;
+
+                // 2. Remove os dados salvos no localStorage para que permaneça zerado
+                localStorage.removeItem('contadorSim');
+                localStorage.removeItem('contadorNao');
+
+                // 3. Atualiza a tela para mostrar 0
+                atualizarContadores();
+                
+                alert('Contagem zerada com sucesso! Você pode recarregar a página para confirmar.');
+            }
+        });
+
+        // Carrega os contadores ao carregar a página
+        document.addEventListener('DOMContentLoaded', atualizarContadores);
+    </script>
+</body>
+</html>
