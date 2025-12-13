@@ -16,7 +16,7 @@
             min-height: 100vh;
             margin: 0;
             padding: 20px;
-        }
+        } 
 
         .container {
             background-color: #ffffff;
@@ -41,7 +41,8 @@
             color: #4a4a4a;
         }
 
-        input[type="text"], select {
+        /* Estilo uniforme para todos os campos de texto, número e select */
+        input[type="text"], input[type="number"], select {
             width: 100%;
             padding: 10px;
             margin-bottom: 20px;
@@ -51,7 +52,7 @@
         }
 
         .btn-submit {
-            background-color: #4CAF50; /* Cor do WhatsApp */
+            background-color: #4CAF50; 
             color: white;
             padding: 12px 20px;
             border: none;
@@ -67,7 +68,7 @@
         }
 
         .btn-reset {
-            background-color: #f44336; /* Cor de Reset (Vermelho) */
+            background-color: #f44336; 
             color: white;
             padding: 10px 15px;
             border: none;
@@ -104,6 +105,12 @@
         .nao {
             color: #c62828;
         }
+        
+        .total-convidados {
+            color: #d81b60;
+            font-size: 1.2em;
+            margin-top: 10px;
+        }
 
         .mensagem-sucesso {
             color: #2e7d32;
@@ -115,7 +122,7 @@
 <body>
 
     <div class="container">
-        <h2>Confirmação de Presença Niver da Larissa - 15 Anos</h2>
+        <h2>Confirmação de Presença Niver da Laryssa - 15 Anos</h2>
 
         <form id="rsvpForm">
             <label for="nome">Seu Nome Completo:</label>
@@ -127,6 +134,11 @@
                 <option value="Sim">Sim, eu irei!</option>
                 <option value="Não">Não poderei ir.</option>
             </select>
+            
+            <div id="divQuantidade" style="display: none;"> 
+                <label for="quantidadePessoas">Quantas pessoas no total (incluindo você)?</label>
+                <input type="number" id="quantidadePessoas" name="quantidadePessoas" min="1" value="1">
+            </div>
 
             <button type="submit" class="btn-submit">Enviar Confirmação e Contar</button>
             <p id="mensagem" class="mensagem-sucesso" style="display: none;"></p>
@@ -134,53 +146,82 @@
 
         <div class="contador">
             <h3>Contador de Presenças</h3>
-            <p class="sim">Sim: <span id="contadorSim">0</span></p>
-            <p class="nao">Não: <span id="contadorNao">0</span></p>
+            <p class="sim">Confirmações "Sim": <span id="contadorSim">0</span></p>
+            <p class="nao">Confirmações "Não": <span id="contadorNao">0</span></p>
+            <hr>
+            <p class="total-convidados">👥 **TOTAL DE PESSOAS CONFIRMADAS:** <span id="totalPessoasConfirmadas">0</span></p>
+
             <small>*(A contagem é local e não zera ao fechar a página)*</small>
             
             <button id="btnZerarContagem" class="btn-reset">
-                Zerar Contagem
+                Zerar Contagem (Apenas Organizador)
             </button>
         </div>
     </div>
 
     <script>
-        // JavaScript (Lógica com localSotrage e função de zerar)
-
-        // 1. TROCA DE sessionStorage PARA localStorage
-        // O localStorage mantém os dados mesmo fechando o navegador.
+        
+        // Configuração Inicial
         let contadorSim = parseInt(localStorage.getItem('contadorSim')) || 0;
         let contadorNao = parseInt(localStorage.getItem('contadorNao')) || 0;
+        let totalPessoas = parseInt(localStorage.getItem('totalPessoas')) || 0; 
 
         const elContadorSim = document.getElementById('contadorSim');
         const elContadorNao = document.getElementById('contadorNao');
+        const elTotalPessoas = document.getElementById('totalPessoasConfirmadas');
         const rsvpForm = document.getElementById('rsvpForm');
         const mensagemEl = document.getElementById('mensagem');
-        const btnZerar = document.getElementById('btnZerarContagem'); // Elemento do novo botão
+        const btnZerar = document.getElementById('btnZerarContagem'); 
+        const selectPresenca = document.getElementById('presenca');
+        const divQuantidade = document.getElementById('divQuantidade');
+        const inputQuantidade = document.getElementById('quantidadePessoas');
+
 
         // Função para atualizar a exibição e salvar o contador
         function atualizarContadores() {
             elContadorSim.textContent = contadorSim;
             elContadorNao.textContent = contadorNao;
-            // 2. TROCA DE sessionStorage PARA localStorage
+            elTotalPessoas.textContent = totalPessoas;
+            
             localStorage.setItem('contadorSim', contadorSim);
             localStorage.setItem('contadorNao', contadorNao);
+            localStorage.setItem('totalPessoas', totalPessoas);
         }
 
-        // Função para enviar para o WhatsApp
-        function enviarWhatsApp(nome, presenca, totalSim, totalNao) {
+        // Lógica para mostrar/ocultar o campo de quantidade
+        function toggleQuantidade() {
+            if (selectPresenca.value === 'Sim') {
+                divQuantidade.style.display = 'block';
+                inputQuantidade.setAttribute('required', 'required');
+            } else {
+                divQuantidade.style.display = 'none';
+                inputQuantidade.removeAttribute('required');
+                inputQuantidade.value = 1; 
+            }
+        }
+        selectPresenca.addEventListener('change', toggleQuantidade);
+
+
+        // Função para enviar para o WhatsApp (Inclui a quantidade de pessoas)
+        function enviarWhatsApp(nome, presenca, quantPessoas, totalSim, totalNao, totalGeral) {
             // 🚨 SUBSTITUA 'SEU_NUMERO' PELO SEU NÚMERO DE WHATSAPP NO FORMATO INTERNACIONAL (Ex: 5511999999999)
             const numeroWhatsapp = '5524999861706'; 
             
-            const mensagem = `🥳 *Nova Confirmação - 15 Anos* 🥳\n
-*Convidado:* ${nome}
-*Presença:* ${presenca}
----
+            let mensagem = `🥳 *Nova Confirmação - 15 Anos* 🥳\n\n`;
+            mensagem += `*Convidado:* ${nome}\n`;
+            mensagem += `*Presença:* ${presenca}\n`;
+            
+            if (presenca === 'Sim') {
+                // LINHA QUE ENVIA A QUANTIDADE
+                mensagem += `*Total de Pessoas (Com Acomp.):* ${quantPessoas}\n`; 
+            }
+
+            mensagem += `\n---
 *Contagem Atual do Organizador:*
-✅ Sim: ${totalSim}
-❌ Não: ${totalNao}
----
-`;
+✅ Confirmações Sim: ${totalSim}
+❌ Confirmações Não: ${totalNao}
+👥 *TOTAL DE PESSOAS:* ${totalGeral}
+---`;
             
             const mensagemCodificada = encodeURIComponent(mensagem);
             const url = `https://api.whatsapp.com/send?phone=${numeroWhatsapp}&text=${mensagemCodificada}`;
@@ -194,26 +235,48 @@
 
             const nome = document.getElementById('nome').value.trim();
             const presenca = document.getElementById('presenca').value;
+            let quantPessoas = 0;
 
-            if (!nome || presenca === "") {
-                alert("Por favor, preencha seu nome e selecione a opção de presença.");
+            // ✨ VALIDAÇÃO REFORÇADA: Comando que obriga o preenchimento do nome
+            if (!nome) {
+                alert("O campo 'Seu Nome Completo' é obrigatório.");
+                return; 
+            }
+
+            // ✨ VALIDAÇÃO REFORÇADA: Comando que obriga a seleção da presença
+            if (presenca === "") {
+                alert("Por favor, selecione se você irá comparecer.");
                 return;
             }
 
+            if (presenca === 'Sim') {
+                // Captura a quantidade de pessoas
+                quantPessoas = parseInt(inputQuantidade.value);
+                if (isNaN(quantPessoas) || quantPessoas < 1) {
+                    alert("Por favor, informe um número válido de pessoas (mínimo 1).");
+                    return;
+                }
+            }
+            
             let tempContadorSim = contadorSim;
             let tempContadorNao = contadorNao;
+            let tempTotalPessoas = totalPessoas;
 
             if (presenca === 'Sim') {
                 tempContadorSim++; 
+                // Atualiza o total de pessoas
+                tempTotalPessoas += quantPessoas; 
             } else if (presenca === 'Não') {
                 tempContadorNao++; 
             }
 
-            enviarWhatsApp(nome, presenca, tempContadorSim, tempContadorNao);
+            // Envia WhatsApp com a quantidade de pessoas e os contadores futuros
+            enviarWhatsApp(nome, presenca, quantPessoas, tempContadorSim, tempContadorNao, tempTotalPessoas);
             
             // Atualiza os contadores reais após o envio do WhatsApp
             contadorSim = tempContadorSim;
-            contadorNao = tempContadorNao;
+            contadorNao = tempContadorNao; 
+            totalPessoas = tempTotalPessoas;
 
             // Atualiza os contadores na tela e armazena (localStorage)
             atualizarContadores();
@@ -222,32 +285,48 @@
             mensagemEl.style.display = 'block';
 
             rsvpForm.reset();
+            toggleQuantidade(); // Garante que o campo de quantidade seja ocultado se o form for resetado
             
             setTimeout(() => {
                 mensagemEl.style.display = 'none';
             }, 5000);
         });
 
-        // 3. LÓGICA DO BOTÃO ZERAR A CONTAGEM
+
+        // LÓGICA DO BOTÃO ZERAR A CONTAGEM COM SENHA
         btnZerar.addEventListener('click', function() {
-            if (confirm('ATENÇÃO! Tem certeza que deseja zerar a contagem de convidados? Esta ação é irreversível.')) {
-                // 1. Zera as variáveis no JavaScript
-                contadorSim = 0;
-                contadorNao = 0;
+            // 🚨 IMPORTANTE: TROQUE ESTA SENHA!
+            const senhaCorreta = 'laryssa15'; 
+            
+            const senhaDigitada = prompt('Digite a senha secreta para zerar a contagem:');
 
-                // 2. Remove os dados salvos no localStorage para que permaneça zerado
-                localStorage.removeItem('contadorSim');
-                localStorage.removeItem('contadorNao');
+            if (senhaDigitada === senhaCorreta) {
+                if (confirm('ATENÇÃO! Tem certeza que deseja zerar TODAS as contagens de convidados? Esta ação é irreversível.')) {
+                    // Zera as variáveis no JavaScript
+                    contadorSim = 0;
+                    contadorNao = 0;
+                    totalPessoas = 0; 
 
-                // 3. Atualiza a tela para mostrar 0
-                atualizarContadores();
-                
-                alert('Contagem zerada com sucesso! Você pode recarregar a página para confirmar.');
+                    // Remove os dados salvos no localStorage 
+                    localStorage.removeItem('contadorSim');
+                    localStorage.removeItem('contadorNao');
+                    localStorage.removeItem('totalPessoas');
+
+                    // Atualiza a tela para mostrar 0
+                    atualizarContadores();
+                    
+                    alert('Contagem zerada com sucesso! Você pode recarregar a página para confirmar.');
+                }
+            } else if (senhaDigitada !== null) {
+                alert('Senha incorreta! A contagem não foi zerada.');
             }
         });
 
-        // Carrega os contadores ao carregar a página
-        document.addEventListener('DOMContentLoaded', atualizarContadores);
+        // Inicializa o estado de visibilidade do campo de quantidade e contadores ao carregar a página
+        document.addEventListener('DOMContentLoaded', function() {
+            atualizarContadores();
+            toggleQuantidade(); 
+        });
     </script>
 </body>
 </html>
